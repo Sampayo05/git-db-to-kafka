@@ -3,9 +3,9 @@ import { logger } from "../config/logger";
 import {poolDwh} from "../database/pool-dwh";
 import moment from "moment";
 
-const {KAFKA_CLIENT_ID, KAFKA_BROKERS, KAFKA_TOPIC, DATABASE_LOOP_SIZE} = process.env;
+const {KAFKA_CLIENT_ID, KAFKA_BROKERS, KAFKA_TOPIC, DB_SELECT_SIZE} = process.env;
 
-const databaseSizeLoop = parseInt(DATABASE_LOOP_SIZE || "1000");
+const dbSelectSize = parseInt(DB_SELECT_SIZE || "1000");
 const kafkaBrokers = KAFKA_BROKERS || "";
 const kafkaClientId = KAFKA_CLIENT_ID || "";
 
@@ -26,7 +26,7 @@ export async function kafkaConnector(): Promise<void> {
         logger.info("Successfully Connected to Kafka Producer");
         while (canProcess) {
             try {
-                const {rows, rowCount} = await poolDwh.query(sqlSelectMsisdn, [moment().format("YYYY-MM-DD"), offset, databaseSizeLoop]);
+                const {rows, rowCount} = await poolDwh.query(sqlSelectMsisdn, [moment().format("YYYY-MM-DD"), offset, dbSelectSize]);
                 logger.info(`Size of data retrieved; Offset: ${offset} ; dataSize: ${rowCount} ; [${(Date.now() - startDate) / 1000} s]`);
                 for (const {msisdn} of rows) {
                     // Send msisdn to kafka
@@ -34,14 +34,15 @@ export async function kafkaConnector(): Promise<void> {
                         topic: process.env.KAFKA_TOPIC || "",
                         messages: [{ value: JSON.stringify({
                                 operation: "lifecycle",
-                                mobile: msisdn
+                                msisdn
                             }) }]
                     });
                 }
-                if (rowCount < databaseSizeLoop) {
+                canProcess = false;
+                if (rowCount < dbSelectSize) {
                     canProcess = false;
                 } else {
-                    offset = offset + databaseSizeLoop;
+                    offset = offset + dbSelectSize;
                 }
             } catch (e: any) {
                 logger.error(`Exception ; ${e.stack} ; [${(Date.now() - startDate) / 1000} s]`);
