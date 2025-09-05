@@ -38,7 +38,6 @@ export async function kafkaConnector(): Promise<void> {
                             }) }]
                     });
                 }
-                canProcess = false;
                 if (rowCount < dbSelectSize) {
                     canProcess = false;
                 } else {
