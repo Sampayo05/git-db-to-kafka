@@ -1,0 +1,26 @@
+{
+  "name": "db-to-kafka",
+  "version": "1.0.0",
+  "description": "Get data from mariadb or postgresql and send them to kafka topics",
+  "main": "index.js",
+  "scripts": {
+    "dev": "ts-node src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "author": "DIIT <diit@yas.tg>",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^24.3.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.2"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.2",
+    "kafkajs": "^2.2.4",
+    "moment": "^2.30.1",
+    "pg": "^8.16.3",
+    "winston": "^3.17.0",
+    "winston-daily-rotate-file": "^5.0.0"
+  }
+}
