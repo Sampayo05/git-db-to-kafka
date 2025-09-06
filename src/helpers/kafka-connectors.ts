@@ -23,7 +23,7 @@ export async function kafkaConnector(): Promise<void> {
     const sqlSelectMsisdn = "SELECT msisdn FROM devbox.dtm_ext_srp_valdate WHERE new_validity_date IS NOT NULL AND update_row = 0 AND report_date = $1 ORDER BY msisdn OFFSET $2 LIMIT $3";
 
     producer.connect().then(async (r) => {
-        logger.info("Successfully Connected to Kafka Producer");
+        logger.info("------------------------- Successfully Connected to Kafka Producer -------------------------");
         while (canProcess) {
             try {
                 const {rows, rowCount} = await poolDwh.query(sqlSelectMsisdn, [moment().format("YYYY-MM-DD"), offset, dbSelectSize]);
@@ -47,5 +47,6 @@ export async function kafkaConnector(): Promise<void> {
                 logger.error(`Exception ; ${e.stack} ; [${(Date.now() - startDate) / 1000} s]`);
             }
         }
+        logger.info("+++++++++++++++++++++++++ Successfully Finished Processing +++++++++++++++++++++++++");
     })
 }
