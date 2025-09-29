@@ -1,10 +1,10 @@
 import { logger } from "../config/logger";
-import {poolDwh} from "../database/pool-dwh";
+import {poolDbDwh} from "../database/reverse-pool-dwh";
 import moment from "moment";
 import { initKafkaProducer, sendToKafkaTopic, stopKafkaProducer } from "../kafka/producer";
 
-const { DB_SELECT_SIZE } = process.env;
-const dbSelectSize = parseInt(DB_SELECT_SIZE || "1000");
+const { DWH_SELECT_SIZE } = process.env;
+const dbSelectSize = parseInt(DWH_SELECT_SIZE || "1000");
 
 let canProcess = true;
 let offset = 0;
@@ -18,7 +18,7 @@ export const reversedata = async (): Promise<void> => {
   while (canProcess) {
     try {
       // Query the database
-      const result = await poolDwh.query(sqlSelectReverse, [
+      const result = await poolDbDwh.query(sqlSelectReverse, [
         moment().format("YYYY-MM-DD"),
         1,
         999999,
@@ -38,7 +38,7 @@ export const reversedata = async (): Promise<void> => {
         const now = new Date();
 
         // Daily cutoff time: after 19:45 stop processing
-        if (now.getHours() > 19 || (now.getHours() === 19 && now.getMinutes() > 45)) {
+        if ((now.getHours() === 19 && now.getMinutes() > 45)) {
           logger.info("Daily cutoff reached, stopping reverse producer.");
           await stopKafkaProducer();
           return;
