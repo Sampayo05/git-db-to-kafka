@@ -46,18 +46,17 @@ export const sendToKafkaTopic = async (topic: string, messages: { value: string 
     logger.info(`Topic: ${topic} ; Messages: ${JSON.stringify(messages)}`);
 }
 
-// Stop producer activity 
 
+// Stop producer processing
 export const stopKafkaProducer = async () => {
-    if (producer) {
-        try{
-            await producer.disconnect();
-            logger.info("[KAFKA PRODUCER] Disconnected.");
-        }catch(err: any){
-             logger.info(`[KAFKA PRODUCER] Error during disconnected: ${err.message}`);
-        } finally {
-            producer = null;
-        }
-      
+  if (producer) {
+    try {
+      await producer.disconnect();
+      logger.info("[KAFKA PRODUCER] Disconnected.");
+    } catch (err: any) {
+      logger.error(`[KAFKA PRODUCER] Error during disconnect: ${err.message}`);
+    } finally {
+      producer = null;
     }
-}
+ }
+};
